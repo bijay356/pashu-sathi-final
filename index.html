@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pashu Sathi - Offline Nepali Veterinary AI</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17211b;
+      --muted: #56645c;
+      --line: #d9e5dc;
+      --paper: #f6fbf7;
+      --panel: #ffffff;
+      --green: #1f8f5f;
+      --green-dark: #116341;
+      --gold: #d48b1f;
+      --red: #c93434;
+      --blue: #256c9f;
+      --shadow: 0 18px 58px rgba(28, 63, 43, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(246, 251, 247, 0.86), rgba(246, 251, 247, 0.9)),
+        url("https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=1800&q=80");
+      background-size: cover;
+      background-position: center;
+      color: var(--ink);
+      font-family: "Nirmala UI", "Mangal", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    .hero {
+      min-height: 24vh;
+      display: grid;
+      align-items: end;
+      padding: 34px 0 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green-dark);
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 7px rgba(31, 143, 95, 0.15);
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(2.2rem, 7vw, 5.8rem);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 780px;
+      margin: 0;
+      color: #314138;
+      font-size: 1.08rem;
+      font-weight: 650;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .assistant,
+    .side {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(217, 229, 220, 0.95);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .toolbar,
+    .side h2 {
+      margin: 0;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .toolbar h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green-dark);
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .status span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .chat {
+      min-height: 360px;
+      max-height: 54vh;
+      overflow: auto;
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+      background: linear-gradient(180deg, #fbfefd 0%, #f4faf5 100%);
+    }
+
+    .message {
+      max-width: 86%;
+      padding: 14px 16px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message.user {
+      justify-self: end;
+      background: #dff2e8;
+      border: 1px solid #b7dfca;
+    }
+
+    .message.bot {
+      justify-self: start;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .composer {
+      padding: 18px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+      display: grid;
+      gap: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 104px;
+      resize: vertical;
+      border: 1px solid #b8c9bd;
+      border-radius: 8px;
+      padding: 13px 14px;
+      font: inherit;
+      font-size: 1.03rem;
+      color: var(--ink);
+      background: #fbfffd;
+    }
+
+    textarea:focus,
+    button:focus-visible {
+      outline: 3px solid rgba(37, 108, 159, 0.25);
+      outline-offset: 2px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      min-height: 46px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 16px;
+      background: var(--green);
+      color: #fff;
+      font: inherit;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--green-dark);
+    }
+
+    button.secondary {
+      background: #eaf3ee;
+      color: var(--green-dark);
+      border: 1px solid #c8dbcf;
+    }
+
+    button.secondary:hover {
+      background: #dcebe2;
+    }
+
+    button.warn {
+      background: #fff6df;
+      color: #80520d;
+      border: 1px solid #edd18b;
+    }
+
+    button.stop {
+      min-height: 38px;
+      padding: 0 13px;
+      background: #fff1f1;
+      color: #9c2020;
+      border: 1px solid #e6b8b8;
+    }
+
+    button.stop:hover {
+      background: #ffe2e2;
+    }
+
+    button[disabled] {
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .side {
+      display: grid;
+      gap: 0;
+    }
+
+    .side h2 {
+      font-size: 1.08rem;
+    }
+
+    .side-body {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .pill-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: #fbfffd;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-weight: 750;
+    }
+
+    .safety {
+      border-left: 5px solid var(--red);
+      background: #fff8f6;
+      color: #5c1d17;
+      padding: 13px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .sample {
+      width: 100%;
+      text-align: left;
+      background: #f3f8fb;
+      color: #174766;
+      border: 1px solid #c8dce8;
+    }
+
+    .sample:hover {
+      background: #e6f2f8;
+    }
+
+    footer {
+      margin-top: 18px;
+      color: #39473f;
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+
+    @media (max-width: 880px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .message {
+        max-width: 96%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Gemma 4 + Ollama local demo</div>
+        <h1>पशु साथी</h1>
+        <p>ग्रामीण किसानका लागि नेपाली veterinary AI assistant. किसानले लेखेर वा बोलेर पशुको समस्या सोध्न सक्छन्, र Pashu Sathi ले सुरक्षित first-aid guidance दिन्छ।</p>
+      </div>
+    </section>
+
+    <section class="app" aria-label="Pashu Sathi assistant">
+      <div class="assistant">
+        <div class="toolbar">
+          <h2>किसानको प्रश्न</h2>
+          <div class="toolbar-actions">
+            <div class="status" id="status"><span></span> Offline local model ready</div>
+          </div>
+        </div>
+
+        <div class="chat" id="chat">
+          <div class="message bot">नमस्ते। पशुको समस्या नेपालीमा लेख्नुहोस् वा microphone थिचेर बोल्नुहोस्। म urgency, सम्भावित रोग, पहिलो सहायता, चेतावनी र पशु चिकित्सक बोलाउने अवस्था बताउँछु।</div>
+        </div>
+
+        <form class="composer" id="ask-form">
+          <textarea id="question" placeholder="उदाहरण: मेरो भैंसीको थन सुन्निएको छ, दूधमा रगत आएको छ। के गर्ने?"></textarea>
+          <div class="button-row">
+            <button type="button" class="secondary" id="voice-button">🎙️ बोलेर सोध्नुहोस्</button>
+            <button type="submit" id="ask-button">सोध्नुहोस्</button>
+            <button type="button" class="warn" id="speak-button">🔊 उत्तर सुन्नुहोस्</button>
+            <button type="button" class="stop" id="stop-button">Stop</button>
+            <button type="button" class="secondary" id="clear-button">Clear</button>
+          </div>
+          <p class="hint" id="voice-hint">Voice mode पढ्न नसक्ने किसानका लागि हो। Browser ले Nepali speech recognition support गरेमा बोलेको कुरा text box मा आउँछ।</p>
+        </form>
+      </div>
+
+      <aside class="side">
+        <h2>Safety-first design</h2>
+        <div class="side-body">
+          <div class="safety">Pashu Sathi पशु चिकित्सकको replacement होइन। यसले drug name, brand, dose, ml, mg/kg prescribe गर्दैन।</div>
+          <div class="pill-list">
+            <div class="pill">✅ Nepali Devanagari</div>
+            <div class="pill">✅ Voice input for low-literacy farmers</div>
+            <div class="pill">✅ Local Ollama model: pashu</div>
+            <div class="pill">✅ Vet referral and red flags</div>
+          </div>
+          <button type="button" class="sample" data-sample="मेरो भैंसीको थन सुन्निएको छ, दूधमा रगत आएको छ। के गर्ने?">Mastitis demo query</button>
+          <button type="button" class="sample" data-sample="मेरो गाईको पेट एकदम फुलेको छ, सास फेर्न गाह्रो भएको छ। तुरुन्त के गर्ने?">Bloat emergency query</button>
+          <button type="button" class="sample" data-sample="गर्मीमा भैंसी हाँफिरहेको छ, खान कम भएको छ, दूध पनि घट्यो। के गर्ने?">Heat stress query</button>
+        </div>
+      </aside>
+    </section>
+
+    <footer>
+      Run Ollama first: <strong>ollama run pashu</strong>. This page calls <strong>http://127.0.0.1:11434</strong> on the same laptop.
+    </footer>
+  </main>
+
+  <script>
+    const chat = document.querySelector("#chat");
+    const form = document.querySelector("#ask-form");
+    const questionInput = document.querySelector("#question");
+    const askButton = document.querySelector("#ask-button");
+    const voiceButton = document.querySelector("#voice-button");
+    const speakButton = document.querySelector("#speak-button");
+    const stopButton = document.querySelector("#stop-button");
+    const clearButton = document.querySelector("#clear-button");
+    const voiceHint = document.querySelector("#voice-hint");
+    const statusEl = document.querySelector("#status");
+
+    let lastAnswer = "";
+    let recognition = null;
+    let listening = false;
+    let activeRequest = null;
+    let activePendingMessage = null;
+
+    function addMessage(text, type) {
+      const message = document.createElement("div");
+      message.className = `message ${type}`;
+      message.textContent = text;
+      chat.appendChild(message);
+      chat.scrollTop = chat.scrollHeight;
+      return message;
+    }
+
+    function setStatus(text, busy = false) {
+      statusEl.innerHTML = `<span></span> ${text}`;
+      askButton.disabled = busy;
+    }
+
+    function cleanThinking(text) {
+      return text
+        .replace(/Thinking Process:[\s\S]*?(?=\n\n[^\n]+|$)/gi, "")
+        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .trim();
+    }
+
+    async function askPashuSathi(question, signal) {
+      const body = {
+        model: "pashu",
+        messages: [{ role: "user", content: question }],
+        stream: false,
+        think: false,
+        options: {
+          temperature: 0.3,
+          top_p: 0.9,
+          repeat_penalty: 1.1,
+          num_predict: 300
+        }
+      };
+
+      const response = await fetch("http://127.0.0.1:11434/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify(body),
+        signal
+      });
+
+      if (!response.ok) {
+        throw new Error("Ollama response failed");
+      }
+
+      const data = await response.json();
+      return cleanThinking(data.message?.content || data.response || "");
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const question = questionInput.value.trim();
+      if (!question) {
+        questionInput.focus();
+        return;
+      }
+
+      addMessage(question, "user");
+      questionInput.value = "";
+      const pending = addMessage("Pashu Sathi सोच्दैछ... कृपया पर्खनुहोस्।", "bot");
+      activePendingMessage = pending;
+      activeRequest = new AbortController();
+      setStatus("Gemma 4 local model responding...", true);
+
+      try {
+        const answer = await askPashuSathi(question, activeRequest.signal);
+        lastAnswer = answer || "उत्तर खाली आयो। कृपया फेरि सोध्नुहोस्।";
+        pending.textContent = lastAnswer;
+        setStatus("Offline local model ready");
+      } catch (error) {
+        if (error.name === "AbortError") {
+          pending.textContent = "उत्तर रोकियो। नयाँ प्रश्न सोध्न सक्नुहुन्छ।";
+          setStatus("Stopped");
+        } else {
+          pending.textContent = "Ollama local server भेटिएन। कृपया पहिले Ollama खोल्नुहोस् र `ollama run pashu` चलाउनुहोस्। त्यसपछि फेरि प्रयास गर्नुहोस्।";
+          setStatus("Ollama connection needed");
+        }
+      } finally {
+        activeRequest = null;
+        activePendingMessage = null;
+        askButton.disabled = false;
+      }
+    });
+
+    clearButton.addEventListener("click", () => {
+      chat.innerHTML = "";
+      lastAnswer = "";
+      stopAll();
+      addMessage("नयाँ प्रश्न लेख्नुहोस् वा microphone थिचेर बोल्नुहोस्।", "bot");
+      questionInput.focus();
+    });
+
+    function stopAll() {
+      if (activeRequest) {
+        activeRequest.abort();
+        activeRequest = null;
+      }
+
+      if (recognition && listening) {
+        recognition.stop();
+      }
+
+      window.speechSynthesis.cancel();
+
+      if (activePendingMessage && activePendingMessage.textContent.includes("सोच्दैछ")) {
+        activePendingMessage.textContent = "उत्तर रोकियो। नयाँ प्रश्न सोध्न सक्नुहुन्छ।";
+      }
+
+      askButton.disabled = false;
+      setStatus("Stopped");
+    }
+
+    stopButton.addEventListener("click", stopAll);
+
+    document.querySelectorAll(".sample").forEach((button) => {
+      button.addEventListener("click", () => {
+        questionInput.value = button.dataset.sample;
+        questionInput.focus();
+      });
+    });
+
+    function setupVoiceMode() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        voiceButton.disabled = true;
+        voiceHint.textContent = "यो browser मा speech recognition छैन। Text mode प्रयोग गर्नुहोस्।";
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = "ne-NP";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.addEventListener("start", () => {
+        listening = true;
+        voiceButton.textContent = "🎙️ सुनिरहेको छ...";
+        setStatus("Voice input listening...");
+      });
+
+      recognition.addEventListener("result", (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          transcript += event.results[i][0].transcript;
+        }
+        questionInput.value = transcript.trim();
+      });
+
+      recognition.addEventListener("end", () => {
+        listening = false;
+        voiceButton.textContent = "🎙️ बोलेर सोध्नुहोस्";
+        setStatus("Offline local model ready");
+      });
+
+      recognition.addEventListener("error", () => {
+        listening = false;
+        voiceButton.textContent = "🎙️ बोलेर सोध्नुहोस्";
+        voiceHint.textContent = "Voice सुन्न सकेन। कृपया फेरि बोल्नुहोस् वा text लेख्नुहोस्।";
+      });
+    }
+
+    voiceButton.addEventListener("click", () => {
+      if (!recognition) return;
+      if (listening) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    });
+
+    function getBestNepaliVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      return voices.find((voice) => voice.lang.toLowerCase().startsWith("ne"))
+        || voices.find((voice) => voice.name.toLowerCase().includes("nepali"))
+        || voices.find((voice) => voice.lang.toLowerCase().startsWith("hi"))
+        || voices.find((voice) => voice.name.toLowerCase().includes("hindi"))
+        || null;
+    }
+
+    function makeNepaliSpeechText(text) {
+      const replacements = [
+        [/antibiotics?/gi, "प्रतिजैविक औषधि"],
+        [/saline solution/gi, "नुन पानीको घोल"],
+        [/electrolyte solution/gi, "जीवनजल जस्तो घोल"],
+        [/dehydration/gi, "शरीरमा पानीको कमी"],
+        [/mastitis/gi, "थनको संक्रमण"],
+        [/foot and mouth disease|fmd/gi, "खोरेत"],
+        [/bloat/gi, "पेट फुल्ने समस्या"],
+        [/milk fever/gi, "दूध ज्वरो"],
+        [/calf diarrhea/gi, "बाच्छाको झाडापखाला"],
+        [/internal parasites?/gi, "आन्द्राको जुका"],
+        [/retained placenta/gi, "साल नझर्ने समस्या"],
+        [/newcastle disease/gi, "राणीखेत"],
+        [/heat stress/gi, "गर्मीको असर"],
+        [/emergency/gi, "आपतकालीन अवस्था"],
+        [/urgent visit/gi, "तुरुन्त पशु चिकित्सक भेट्नुहोस्"],
+        [/monitor/gi, "निगरानी गर्नुहोस्"],
+        [/isolation/gi, "छुट्टै राख्नुहोस्"],
+        [/first aid/gi, "पहिलो सहायता"],
+        [/treatment/gi, "उपचार"],
+        [/vet|veterinarian/gi, "पशु चिकित्सक"],
+        [/ollama|gemma|pashu sathi/gi, ""],
+        [/mg\/kg|ml|tablet|brand/gi, ""]
+      ];
+
+      let spoken = text;
+      replacements.forEach(([pattern, replacement]) => {
+        spoken = spoken.replace(pattern, replacement);
+      });
+
+      return spoken
+        .replace(/\*\*/g, "")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/\([^)]*\)/g, "")
+        .replace(/[A-Za-z][A-Za-z0-9/._-]*/g, "")
+        .replace(/[#*_>~[\]{}]/g, "")
+        .replace(/[•\-]/g, " ")
+        .replace(/\s+/g, " ")
+        .replace(/\s+([।,!?])/g, "$1")
+        .trim();
+    }
+
+    function splitForSpeech(text) {
+      const sentences = text.split(/(?<=[।!?])\s+/);
+      const chunks = [];
+      let current = "";
+
+      sentences.forEach((sentence) => {
+        if ((current + " " + sentence).trim().length > 180) {
+          if (current.trim()) chunks.push(current.trim());
+          current = sentence;
+        } else {
+          current = `${current} ${sentence}`.trim();
+        }
+      });
+
+      if (current.trim()) chunks.push(current.trim());
+      return chunks;
+    }
+
+    function speakNepali(text) {
+      const spokenText = makeNepaliSpeechText(text);
+      const chunks = splitForSpeech(spokenText);
+      const voice = getBestNepaliVoice();
+
+      window.speechSynthesis.cancel();
+
+      if (!chunks.length) {
+        return;
+      }
+
+      chunks.forEach((chunk, index) => {
+        const utterance = new SpeechSynthesisUtterance(chunk);
+        utterance.lang = voice?.lang || "hi-IN";
+        utterance.rate = 0.82;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+        if (voice) utterance.voice = voice;
+
+        if (index === 0) {
+          setStatus(voice ? `Speaking with ${voice.name}` : "Speaking with Devanagari voice");
+        }
+        if (index === chunks.length - 1) {
+          utterance.addEventListener("end", () => setStatus("Offline local model ready"));
+        }
+
+        window.speechSynthesis.speak(utterance);
+      });
+    }
+
+    window.speechSynthesis.addEventListener?.("voiceschanged", getBestNepaliVoice);
+
+    speakButton.addEventListener("click", () => {
+      const text = lastAnswer || "पहिले पशु साथीलाई प्रश्न सोध्नुहोस्।";
+      speakNepali(text);
+    });
+
+    setupVoiceMode();
+  </script>
+</body>
+</html>
